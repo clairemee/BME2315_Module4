@@ -20,10 +20,13 @@ metadata = pd.read_csv("train_metadata.csv", index_col=0)  # training metadata
 hallmarks = pd.read_csv("hallmark_genes_core.csv") # one column per hallmark
 
 #%%  2. Filter genes based on hallmark and samples based on metadata
-HALLMARK = "Resisting Cell Death"           # column name(s) in hallmark_genes_core.csv
+HALLMARK = "Tissue Invasion and Metastasis"           # column name(s) in hallmark_genes_core.csv
 genes = hallmarks[HALLMARK].dropna()        # drop the NA values in hallmark column
 X = expression[genes]                       # expression data for selected hallmark
 metadata = metadata.loc[X.index]               # match metadata rows to expression rows using the sample ID
+
+X = X[metadata["cancer_type"] == "BRCA"] # make it so we only use breast cancer samples
+metadata = metadata.loc[X.index]
 
 print(f"{X.shape[1]} genes, {X.shape[0]} samples") # print the number of genes and samples
 
@@ -52,7 +55,7 @@ plt.tight_layout()
 plt.show()
 
 #%% 5. Make scatterplot of PCA results, colored by metadata category
-metadata_label = "cancer_type" # label by cancer_type
+metadata_label = "ajcc_pathologic_tumor_stage" # label by tumor stage
 plt.figure(figsize=(8, 6))
 sns.scatterplot(x=PCs["PC1"], y=PCs["PC2"], hue=metadata[metadata_label], s=12, palette="husl") # plotting PC1 vs. PC2
 plt.xlabel(f"PC1 ({variance_explained[0]:.1f}%)")
